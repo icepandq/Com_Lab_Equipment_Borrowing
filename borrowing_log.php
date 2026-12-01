@@ -1,8 +1,7 @@
 <?php
 require_once 'config.php';
 
-// Retrieve records from borrow_requests
-$sql = "SELECT student_id, equipment, quantity, borrow_date FROM borrow_requests";
+$sql = "SELECT id, student_id, equipment, quantity, borrow_date FROM borrow_requests ORDER BY id DESC";
 $result = $conn->query($sql);
 ?>
 
@@ -18,34 +17,42 @@ $result = $conn->query($sql);
     <div class="container mt-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>Borrowing Log</h2>
-            <a href="borrow.php" class="btn btn-success">Add Another Request</a>
+            <a href="borrow.php" class="btn btn-success">Add Request</a>
         </div>
 
         <div class="card shadow-sm">
             <div class="card-body p-0">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 align-middle">
                     <thead class="table-dark">
                         <tr>
                             <th>Student ID</th>
                             <th>Equipment Name</th>
                             <th>Quantity</th>
                             <th>Borrow Date</th>
+                            <th style="width: 170px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php
-                        // Display one row per record[cite: 2]
                         if ($result && $result->num_rows > 0) {
-                            while($row = $result->fetch_assoc()) {
+                            while ($row = $result->fetch_assoc()) {
+                                $id = (int)$row['id'];
                                 echo "<tr>";
                                 echo "<td>" . htmlspecialchars($row['student_id']) . "</td>";
                                 echo "<td>" . htmlspecialchars($row['equipment']) . "</td>";
-                                echo "<td>" . htmlspecialchars($row['quantity']) . "</td>";
+                                echo "<td>" . htmlspecialchars((string)$row['quantity']) . "</td>";
                                 echo "<td>" . htmlspecialchars($row['borrow_date']) . "</td>";
+                                echo "<td>";
+                                echo "<a href='edit_request.php?id=" . $id . "' class='btn btn-sm btn-warning me-1'>Edit</a>";
+                                echo "<form action='delete_request.php' method='POST' class='d-inline' onsubmit=\"return confirm('Are you sure you want to delete this borrowing request?');\">";
+                                echo "<input type='hidden' name='id' value='" . $id . "'>";
+                                echo "<button type='submit' class='btn btn-sm btn-danger'>Delete</button>";
+                                echo "</form>";
+                                echo "</td>";
                                 echo "</tr>";
                             }
                         } else {
-                            echo "<tr><td colspan='4' class='text-center py-4'>No records found.</td></tr>";
+                            echo "<tr><td colspan='5' class='text-center py-4'>No records found.</td></tr>";
                         }
                         $conn->close();
                         ?>
